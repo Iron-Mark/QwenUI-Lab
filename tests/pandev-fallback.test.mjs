@@ -294,7 +294,7 @@ test("falls back to PanDev text-only LLM when Qwen VL request fails", async () =
       const rawBody = String(init?.body || "");
       calls.push({ url: target, rawBody, body: JSON.parse(rawBody) });
 
-      if (target.startsWith("https://qwen.example.test")) {
+      if (new URL(target).hostname === "qwen.example.test") {
         return new Response(JSON.stringify({ error: { message: "quota exceeded" } }), {
           status: 429,
         });
