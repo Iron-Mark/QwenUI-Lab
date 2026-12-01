@@ -43,6 +43,27 @@ test("deploy env validator keeps live target strict", () => {
   assert.match(result.stderr, /requires DASHSCOPE_API_KEY/);
 });
 
+test("deploy env validator fails closed on any non-empty client-exposed API key", () => {
+  const pandevLeak = runDeployEnv(["--target=local"], {
+    NEXT_PUBLIC_PANDEV_API_KEY: "fake-sk-test-123",
+  });
+  assert.equal(pandevLeak.status, 1);
+  assert.match(pandevLeak.stderr, /NEXT_PUBLIC_PANDEV_API_KEY must never be set/);
+
+  const qwenLeak = runDeployEnv(["--target=local"], {
+    NEXT_PUBLIC_QWEN_API_KEY: "fake-qwen-key-456",
+  });
+  assert.equal(qwenLeak.status, 1);
+  assert.match(qwenLeak.stderr, /NEXT_PUBLIC_QWEN_API_KEY must never be set/);
+
+  const clean = runDeployEnv(["--target=local"], {
+    NEXT_PUBLIC_PANDEV_API_KEY: "   ",
+    NEXT_PUBLIC_QWEN_API_KEY: "",
+  });
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.match(clean.stdout, /Deploy env validation passed/);
+});
+
 test("deploy env docs avoid legacy demo command while package keeps compatibility alias", () => {
   const packageJson = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
   assert.equal(

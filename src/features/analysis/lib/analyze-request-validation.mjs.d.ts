@@ -12,6 +12,15 @@ export type AnalyzeRequestData = {
   fileName: string;
   fileType: string;
   fileSize: number;
+  width?: number;
+  height?: number;
+  prompt?: string;
+  targetUrl?: string;
+  pageTitle?: string;
+  designBrief?: string;
+  componentBrief?: string;
+  framework?: string;
+  stack?: string;
 };
 
 export function validateAnalyzeContentLength(
