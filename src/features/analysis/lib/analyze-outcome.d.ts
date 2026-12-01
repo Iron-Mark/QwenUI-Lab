@@ -26,7 +26,15 @@ export function resolveAnalyzeOutcome(args: {
     sampleRun?: boolean;
     demo?: boolean;
     artifact?: unknown;
-    provider?: { model?: string };
+    provider?: {
+      name?: string;
+      model?: string;
+      baseUrl?: string;
+      mode?: string;
+      visionAvailable?: boolean;
+      fallback?: boolean;
+      note?: string;
+    };
     code?: string;
     message?: string;
   };

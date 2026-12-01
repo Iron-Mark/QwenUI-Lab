@@ -6,7 +6,11 @@ import {
   normalizeAnalyzeRequestBody,
   validateAnalyzeContentLength,
 } from "./analyze-request-validation.mjs";
-import { analyzeUiImageWithQwen, canUseLiveQwen } from "./qwen-analyze.mjs";
+import {
+  analyzeUiImageWithQwen,
+  canUseLiveQwen,
+  canUsePanDev,
+} from "./qwen-analyze.mjs";
 import { readJsonRequestBody } from "../../../lib/api-request.mjs";
 
 function responseStatusFromResult(result) {
@@ -23,7 +27,7 @@ export async function handleAnalyzeUiPost(request) {
     return Response.json(contentLength, { status: contentLength.status });
   }
 
-  if (canUseLiveQwen()) {
+  if (canUseLiveQwen() || canUsePanDev()) {
     const rate = await checkAnalyzeUiRateLimit({
       clientKey: getRequestClientIp(request),
     });

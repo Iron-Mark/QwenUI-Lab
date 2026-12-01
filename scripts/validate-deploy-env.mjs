@@ -18,12 +18,6 @@ const config = getQwenConfig();
 const failures = [];
 const warnings = [];
 
-function isTruthy(raw) {
-  if (raw === undefined || raw === null) return false;
-  const value = String(raw).trim().toLowerCase();
-  return value === "true" || value === "1" || value === "yes";
-}
-
 function checkUrl(raw, label) {
   if (!raw) return;
   try {
@@ -34,6 +28,7 @@ function checkUrl(raw, label) {
 }
 
 checkUrl(process.env.QWEN_BASE_URL, "QWEN_BASE_URL");
+checkUrl(process.env.PANDEV_API_BASE, "PANDEV_API_BASE");
 
 if (target === "local" || target === "demo") {
   if (isLiveRequested) {
@@ -63,8 +58,12 @@ if (target === "live") {
   }
 }
 
-if (isTruthy(process.env.NEXT_PUBLIC_QWEN_API_KEY)) {
+if (Boolean(String(process.env.NEXT_PUBLIC_QWEN_API_KEY || "").trim())) {
   failures.push("NEXT_PUBLIC_QWEN_API_KEY must never be set (server secret leakage risk).");
+}
+
+if (Boolean(String(process.env.NEXT_PUBLIC_PANDEV_API_KEY || "").trim())) {
+  failures.push("NEXT_PUBLIC_PANDEV_API_KEY must never be set (server secret leakage risk).");
 }
 
 if (!config.ok && target === "live") {
