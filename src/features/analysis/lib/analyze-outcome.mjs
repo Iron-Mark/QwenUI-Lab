@@ -108,7 +108,11 @@ export function resolveAnalyzeOutcome({
       providerState: "qwen",
       artifact: payload.artifact,
       message: REMOTE_ANALYSIS_COPY.complete,
-      detail: null,
+      detail:
+        payload?.provider?.visionAvailable === false &&
+        typeof payload?.provider?.note === "string"
+          ? payload.provider.note
+          : null,
       sampleRun: false,
       code: null,
     };

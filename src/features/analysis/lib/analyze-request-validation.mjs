@@ -123,6 +123,8 @@ export function normalizeAnalyzeRequestBody(body) {
     };
   }
 
+  const optionalContext = extractOptionalTextContext(record);
+
   return {
     ok: true,
     data: {
@@ -130,8 +132,48 @@ export function normalizeAnalyzeRequestBody(body) {
       fileName,
       fileType: String(fileType),
       fileSize: Number(fileSize),
+      ...optionalContext,
     },
   };
+}
+
+/**
+ * Extract optional non-image request context fields when provided.
+ * @param {Record<string, unknown>} record
+ */
+function extractOptionalTextContext(record) {
+  /** @type {Record<string, unknown>} */
+  const context = {};
+
+  for (const key of ["width", "height"]) {
+    const val = record[key];
+    if (typeof val === "number" && Number.isFinite(val) && val > 0) {
+      context[key] = Math.round(val);
+    }
+  }
+
+  /** @type {Array<[string, number]>} */
+  const textFields = [
+    ["prompt", 2000],
+    ["targetUrl", 500],
+    ["pageTitle", 300],
+    ["designBrief", 2000],
+    ["componentBrief", 2000],
+    ["framework", 200],
+    ["stack", 200],
+  ];
+
+  for (const [key, maxLen] of textFields) {
+    const val = record[key];
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (trimmed.length > 0) {
+        context[key] = trimmed.slice(0, maxLen);
+      }
+    }
+  }
+
+  return context;
 }
 
 /**
