@@ -11,9 +11,9 @@ on:
         required: false
         type: string
       expect_live_analysis:
-        description: "Expect live Qwen analysis to be enabled"
+        description: "Expect production live analysis to be enabled"
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 25
     env:
       DEPLOY_URL: ${{ github.event.inputs.deploy_url || vars.PRODUCTION_DEPLOY_URL || 'https://qwen-ui-lab.vercel.app' }}
-      EXPECT_LIVE_ANALYSIS: ${{ github.event.inputs.expect_live_analysis || 'false' }}
+      EXPECT_LIVE_ANALYSIS: ${{ github.event_name == 'workflow_dispatch' && toJSON(inputs.expect_live_analysis) || 'true' }}
       SYNTHETIC_ATTEMPTS: "5"
       SYNTHETIC_MAX_LATENCY_MS: "5000"
       SYNTHETIC_WARN_LATENCY_MS: "2500"
