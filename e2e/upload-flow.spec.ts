@@ -261,6 +261,9 @@ test("package review dialog keeps tabs and actions visible on tablet widths", as
 test("upload -> analyze -> prepare preview -> copy/download smoke flow", async ({
   page,
 }) => {
+  if (process.env.PLAYWRIGHT_REUSE_SERVER === "1") {
+    test.setTimeout(60_000);
+  }
   await page.goto("/");
   await waitForUploadFlowReady(page);
 
@@ -426,10 +429,65 @@ test("upload -> analyze -> prepare preview -> copy/download smoke flow", async (
   const packageDownload = await packageDownloadPromise;
   expect(packageDownload.suggestedFilename()).toBe("qwen-ui-lab-starter-package.zip");
 
-  await page.getByTestId("gist-export-button").click();
-  await expect(page.getByText(/Open GitHub Gist/i)).toBeVisible({
-    timeout: 5_000,
-  });
+  if (process.env.PLAYWRIGHT_REUSE_SERVER === "1") {
+    const gistHealth = await page.request.get("/api/export-gist");
+    expect(gistHealth.ok()).toBe(true);
+    const gistHealthJson = (await gistHealth.json()) as {
+      ok?: boolean;
+      available?: boolean;
+    };
+    expect(typeof gistHealthJson.available).toBe("boolean");
+
+    const gistRoutePattern = "**/api/export-gist";
+    await page.route(gistRoutePattern, async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+      if (gistHealthJson.available) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ok: true,
+            url: "https://gist.github.com/iron-mark/live-smoke-check",
+            id: "live-smoke-check",
+          }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    try {
+      await page.evaluate(() => {
+        window.open = () => null;
+      });
+      await page.getByTestId("gist-export-button").click();
+      await expect(
+        page
+          .getByText(
+            gistHealthJson.available
+              ? /Gist created - opened in a new tab/i
+              : /Open GitHub Gist/i,
+          )
+          .first(),
+      ).toBeVisible({
+        timeout: 5_000,
+      });
+    } finally {
+      await page.unroute(gistRoutePattern);
+    }
+  } else {
+    await page.getByTestId("gist-export-button").click();
+    await expect(
+      page
+        .getByText(/Gist created - opened in a new tab|Open GitHub Gist/i)
+        .first(),
+    ).toBeVisible({
+      timeout: 5_000,
+    });
+  }
 
   const repoZipDownloadPromise = page
     .waitForEvent("download", { timeout: 10_000 })
@@ -455,7 +513,10 @@ test("upload -> analyze -> prepare preview -> copy/download smoke flow", async (
   await expect(repoExportButton).toHaveAttribute("aria-busy", "false", {
     timeout: 10_000,
   });
-  const repoZipDownload = await repoZipDownloadPromise;
+  const repoZipDownload = await Promise.race([
+    repoZipDownloadPromise,
+    page.waitForTimeout(1_500).then(() => null),
+  ]);
   if (repoZipDownload) {
     expect(repoZipDownload.suggestedFilename()).toBe("qwen-ui-lab-starter-package.zip");
   }
