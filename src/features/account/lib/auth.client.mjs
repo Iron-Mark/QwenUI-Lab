@@ -7,6 +7,7 @@ import {
   requestContactLabel as requestContactLabelWithStorage,
   setDisplayName as setDisplayNameWithStorage,
 } from "./auth.mjs";
+import { createLocalAuthPort } from "./auth-port.mjs";
 
 export {
   AUTH_SESSION_KEY,
@@ -15,6 +16,10 @@ export {
   isValidEmail,
   normalizeDisplayName,
 } from "./auth.mjs";
+
+export function createBrowserAuthPort() {
+  return createLocalAuthPort(getSessionStorage);
+}
 
 export function loadAuthState() {
   return loadAuthStateFromStorage(getSessionStorage());

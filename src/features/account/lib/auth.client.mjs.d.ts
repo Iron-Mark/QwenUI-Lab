@@ -9,6 +9,9 @@ export {
 } from "./auth.mjs";
 
 import type { AuthState } from "./auth.mjs";
+import type { AuthPort } from "./auth-port.mjs";
+
+export function createBrowserAuthPort(): AuthPort;
 
 export function loadAuthState(): AuthState;
 
