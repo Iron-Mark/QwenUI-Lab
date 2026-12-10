@@ -1,6 +1,6 @@
 # OAuth & real auth - research spike
 
-**Status:** Research only - no implementation in this doc.  
+**Status:** Phase 1 adapter boundary (`src/features/account/lib/auth-port.mjs`, wired through `AuthProvider.tsx`) and `AUTH_ENABLED` deploy-env guardrail (`scripts/validate-deploy-env.mjs`) implemented; browser-local profile mode remains the default with zero external auth secrets required. Server session routes and OAuth providers remain planned for subsequent phases.  
 **Audience:** Engineers planning a local-safe migration from the current `sessionStorage` profile modal to real sign-in (OAuth + magic link email).
 
 ## Current state (browser-local profile)
@@ -136,11 +136,11 @@ Mirror **[docs/ops/PRODUCTION_DEPLOY_LANE.md](./PRODUCTION_DEPLOY_LANE.md)** - b
 
 Optional: `AUTH_LOCAL_FALLBACK=true` on preview to show OAuth buttons that noop with a toast (not recommended for production - prefer the browser-local profile).
 
-Validate in CI with `npm run deploy:env:local` extended to assert `AUTH_ENABLED` is not set on production.
+Validated in CI with `npm run deploy:env:local` (`scripts/validate-deploy-env.mjs`): `AUTH_ENABLED` defaults to local-safe when unset or `false`, is forbidden on the local deploy target, requires `AUTH_SECRET` plus a Google or GitHub provider pair when `AUTH_ENABLED=true`, and rejects auth secrets leaked via `NEXT_PUBLIC_*`.
 
-### 2. Adapter boundary
+### 2. Adapter boundary (implemented)
 
-Introduce a thin **`auth-port`** (name TBD) so `useAuth()` stays stable:
+The thin **`auth-port`** boundary in `src/features/account/lib/auth-port.mjs` (consumed by `AuthProvider.tsx` via `auth.client.mjs`) keeps `useAuth()` stable while exposing forward-compatible `authMode`, `provider`, and `userId` fields:
 
 ```text
 useAuth()  ->  auth-port  ->  local: auth.mjs (sessionStorage)
@@ -156,7 +156,7 @@ useAuth()  ->  auth-port  ->  local: auth.mjs (sessionStorage)
 | `confirmContactLabel` | local confirm action | handled by callback route |
 | `signOut` | clear sessionStorage | Auth.js `signOut()` |
 
-Add fields later (`userId`, `provider`) without breaking local profile consumers.
+`authMode` (`"local" | "live"`), `provider` (`null | string`), and `userId` (`null | string`) are exposed on `useAuth()` without breaking local profile consumers.
 
 ### 3. Phased rollout
 
@@ -170,8 +170,8 @@ flowchart TD
 
 | Phase | Scope | Local-profile impact |
 |-------|--------|-------------|
-| 0 | Roadmap, env contract, `deploy:env:local` check | None |
-| 1 | Preview deploy, middleware, session cookie | None on prod |
+| 0 | Roadmap, env contract, `deploy:env:local` check (implemented) | None |
+| 1 | `auth-port` adapter boundary + `AUTH_ENABLED` env gate (implemented); preview server session / middleware next | None on prod |
 | 2 | Real email magic link | Prod remains browser-local unless flag set |
 | 3 | OAuth buttons in account modal | Prod flag on staging first |
 | 4 | Persist preferences server-side | Migration path from sessionStorage export optional |

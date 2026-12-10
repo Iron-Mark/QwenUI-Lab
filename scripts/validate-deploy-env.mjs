@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getAuthEnvConfig } from "../src/features/account/lib/auth-port.mjs";
 import { canUseLiveQwen, getQwenConfig, isLiveQwenAnalysisEnabled } from "../src/features/analysis/lib/qwen-analyze.mjs";
 
 const args = process.argv.slice(2);
@@ -14,6 +15,7 @@ if (!["local", "demo", "live"].includes(target)) {
 
 const isLiveRequested = isLiveQwenAnalysisEnabled();
 const config = getQwenConfig();
+const authConfig = getAuthEnvConfig();
 
 const failures = [];
 const warnings = [];
@@ -42,6 +44,18 @@ if (target === "local" || target === "demo") {
       "DASHSCOPE_API_KEY is set, but local analysis is still used because QWEN_LIVE_ANALYSIS is disabled.",
     );
   }
+
+  if (authConfig.enabled) {
+    failures.push(
+      "Local-analysis deploy target forbids live auth. Unset AUTH_ENABLED or set AUTH_ENABLED=false.",
+    );
+  }
+
+  if (!authConfig.enabled && authConfig.hasSecret) {
+    warnings.push(
+      "AUTH_SECRET is set, but browser-local profile mode is still used because AUTH_ENABLED is disabled.",
+    );
+  }
 }
 
 if (target === "live") {
@@ -58,12 +72,42 @@ if (target === "live") {
   }
 }
 
+if (authConfig.enabled) {
+  if (!authConfig.hasSecret) {
+    failures.push("Live auth (AUTH_ENABLED=true) requires AUTH_SECRET.");
+  } else if (authConfig.secretLength < 32) {
+    warnings.push("AUTH_SECRET should be at least 32 characters for live auth deployments.");
+  }
+
+  if (authConfig.providers.google.partial) {
+    failures.push(
+      "Live auth requires both AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET when configuring Google OAuth.",
+    );
+  }
+
+  if (authConfig.providers.github.partial) {
+    failures.push(
+      "Live auth requires both AUTH_GITHUB_ID and AUTH_GITHUB_SECRET when configuring GitHub OAuth.",
+    );
+  }
+
+  if (authConfig.configuredProviders.length === 0) {
+    failures.push(
+      "Live auth (AUTH_ENABLED=true) requires at least one configured OAuth provider pair (AUTH_GOOGLE_ID + AUTH_GOOGLE_SECRET or AUTH_GITHUB_ID + AUTH_GITHUB_SECRET).",
+    );
+  }
+}
+
 if (Boolean(String(process.env.NEXT_PUBLIC_QWEN_API_KEY || "").trim())) {
   failures.push("NEXT_PUBLIC_QWEN_API_KEY must never be set (server secret leakage risk).");
 }
 
 if (Boolean(String(process.env.NEXT_PUBLIC_PANDEV_API_KEY || "").trim())) {
   failures.push("NEXT_PUBLIC_PANDEV_API_KEY must never be set (server secret leakage risk).");
+}
+
+for (const leakedKey of authConfig.leakedPublicKeys) {
+  failures.push(`${leakedKey} must never be set (server secret leakage risk).`);
 }
 
 if (!config.ok && target === "live") {
@@ -74,6 +118,9 @@ console.log(`Deploy env validation target: ${target === "live" ? "live" : "local
 console.log(`- Live analysis requested: ${isLiveRequested ? "yes" : "no"}`);
 console.log(`- API key configured: ${config.ok ? "yes" : "no"}`);
 console.log(`- Live calls executable: ${canUseLiveQwen() ? "yes" : "no"}`);
+console.log(`- Auth mode: ${authConfig.mode}`);
+console.log(`- Live auth enabled: ${authConfig.enabled ? "yes" : "no"}`);
+console.log(`- Live auth configured: ${authConfig.ok ? "yes" : "no"}`);
 
 for (const warning of warnings) {
   console.warn(`WARNING: ${warning}`);
