@@ -6,6 +6,8 @@ Turn UI screenshots into inspectable React + Tailwind export packages.
 
 Production: [qwen-ui-lab.vercel.app](https://qwen-ui-lab.vercel.app)
 
+Status: Finished product as-is (maintenance and security fixes only; no new features planned). Browser-local profile mode is the final design—no external OAuth or hosted user accounts.
+
 ## Product Preview
 
 | Workflow | Design system |

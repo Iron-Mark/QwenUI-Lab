@@ -4,7 +4,7 @@
  * Defaults to browser-local profile mode (`local`) when `AUTH_ENABLED` is unset
  * or false, requiring zero external OAuth or database secrets.
  *
- * Migration plan: docs/ops/OAUTH_ROADMAP.md
+ * Browser-local profile mode is the final product design; no external OAuth is planned.
  */
 
 import {
