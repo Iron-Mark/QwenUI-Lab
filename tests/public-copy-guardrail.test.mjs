@@ -20,7 +20,6 @@ const PUBLIC_COPY_FILES = [
   "experiments/01-dashboard/reviewed-starter.tsx",
   "docs/ops/ANALYTICS_TAXONOMY.md",
   "docs/ops/LIVE_QWEN_ROLLOUT.md",
-  "docs/ops/OAUTH_ROADMAP.md",
   "docs/ops/LOCAL_ANALYSIS_E2E.md",
   "docs/ops/SHARE_LINKS.md",
   "docs/ops/TROUBLESHOOTING_RUNBOOK.md",
@@ -98,7 +97,6 @@ const CORRUPTION_GUARD_FILES = [
   "docs/media/PRODUCT_WALKTHROUGH_SCRIPT.md",
   "docs/media/PRODUCT_WALKTHROUGH_SLIDES.marp.md",
   "docs/ops/LIVE_QWEN_ROLLOUT.md",
-  "docs/ops/OAUTH_ROADMAP.md",
   "docs/ops/LOCAL_ANALYSIS_E2E.md",
   "src/lib/i18n/dictionaries/en.ts",
   "src/features/export/lib/scaffold-package.mjs",
@@ -123,7 +121,6 @@ const LOCAL_PATH_GUARD_FILES = [
 const OPS_PRODUCT_COPY_FILES = [
   "docs/ops/DEPLOYMENT_CHECKLIST.md",
   "docs/ops/LIVE_QWEN_ROLLOUT.md",
-  "docs/ops/OAUTH_ROADMAP.md",
   "docs/ops/POST_LAUNCH.md",
   "docs/ops/PRODUCTION_DEPLOY_LANE.md",
   "docs/ops/PRODUCTION_ENV_READINESS.md",

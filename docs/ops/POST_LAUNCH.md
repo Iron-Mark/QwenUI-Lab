@@ -49,7 +49,9 @@ Violations are **report-only** in production - they do not block users.
 2. **[docs/ops/TROUBLESHOOTING_RUNBOOK.md](./TROUBLESHOOTING_RUNBOOK.md)** - analyze/fallback issues.
 3. **[docs/ops/ROLLBACK_CHECKLIST.md](./ROLLBACK_CHECKLIST.md)** - if the deployed build regresses.
 
-## What's next (backlog, not required for launch)
+## Maintenance and operations (finished product)
+
+`qwen-ui-lab` is a finished product as-is — no new features are planned, and ongoing work is limited to routine monitoring, security updates, and bug fixes.
 
 - Pair the scheduled **Production Reliability Monitor** workflow (daily `/api/health` + share/export smoke; see **[docs/ops/RELIABILITY_OPS.md](./RELIABILITY_OPS.md)**) with an external uptime service for more frequent probes.
 - Promote CSP report-only findings into enforced policy in stages (guide above).
