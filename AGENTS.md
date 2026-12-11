@@ -15,6 +15,8 @@ provider.** Live Qwen vision is opt-in and requires *both*
 `DASHSCOPE_API_KEY` and `QWEN_LIVE_ANALYSIS=true`. An API key alone does not
 enable upstream calls. Never expose provider secrets through `NEXT_PUBLIC_*`.
 
+**Project status:** Finished product as-is (maintenance and security fixes only; no new features or external OAuth planned).
+
 > The Next.js version here has breaking changes versus most training data.
 > Read the relevant guide in `node_modules/next/dist/docs/` before writing
 > framework code. See also `docs/AGENTS.md`.

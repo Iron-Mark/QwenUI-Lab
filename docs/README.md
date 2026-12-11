@@ -127,14 +127,13 @@ Operations docs:
 | [PWA](./ops/PWA.md) | Install, offline shell, and TWA notes. |
 | [Performance](./ops/PERFORMANCE.md) | Bundle and Lighthouse checks. |
 | [Share links](./ops/SHARE_LINKS.md) | Durable share-link storage notes. |
-| [OAuth roadmap](./ops/OAUTH_ROADMAP.md) | Future auth migration plan. |
 | [Experimentation](./ops/EXPERIMENTATION.md) | Feature flags and A/B setup. |
 | [Release process](./ops/RELEASE_PROCESS.md) | Versioning and release flow. |
 | [Release notes draft](./ops/RELEASE_NOTES_DRAFT.md) | In-progress notes for the next release. |
 | [Release package checklist](./ops/RELEASE_PACKAGE_CHECKLIST.md) | Per-release publish checklist. |
 | [Rollback checklist](./ops/ROLLBACK_CHECKLIST.md) | Production rollback steps. |
 | [Production setup checklist](./ops/PRODUCTION_SETUP_CHECKLIST.md) | One-time production project setup. |
-| [Post launch](./ops/POST_LAUNCH.md) | Post-launch hardening status and backlog. |
+| [Post launch](./ops/POST_LAUNCH.md) | Post-launch operations and maintenance status. |
 | [CSP hardening guide](./ops/CSP_HARDENING_GUIDE.md) | Staged Content-Security-Policy rollout. |
 | [Storybook](./ops/STORYBOOK.md) | Component workshop notes. |
 

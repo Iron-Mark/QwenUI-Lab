@@ -2,7 +2,7 @@
  * Browser-local profile — guest mode by default, optional display name or
  * contact label stored in sessionStorage only.
  *
- * Real OAuth / email plan: docs/ops/OAUTH_ROADMAP.md
+ * Browser-local profile mode is the final product design; no external OAuth is planned.
  */
 
 export const AUTH_SESSION_KEY = "qwen-ui-lab:auth";
