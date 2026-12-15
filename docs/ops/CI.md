@@ -1,6 +1,6 @@
 # Continuous Integration
 
-GitHub Actions workflows under [`.github/workflows/`](../../.github/workflows/) gate merges, main-branch quality, scheduled E2E, and post-deploy smoke. Workflows run on the Node 24 action/runtime line so CI avoids deprecated Node 20 JavaScript actions.
+GitHub Actions workflows under [`.github/workflows/`](../../.github/workflows/) gate merges, main-branch quality, scheduled E2E, and post-deploy smoke. Workflows run on the Node 26 action/runtime line so CI avoids deprecated Node 20 JavaScript actions.
 
 Branch policy: normal work starts on `dev`; production promotion is a protected `dev` -> `main` PR. Treat `main` as production-only, and create release tags only from `main` commits.
 
