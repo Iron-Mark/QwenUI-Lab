@@ -229,15 +229,16 @@ const SAMPLE_USED_STORAGE_KEY = "qwen-ui-lab:upload-sample-used";
 function readSampleUsedFromSession(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return sessionStorage.getItem(SAMPLE_USED_STORAGE_KEY) === "1";
+    return window.sessionStorage.getItem(SAMPLE_USED_STORAGE_KEY) === "1";
   } catch {
     return false;
   }
 }
 
 function persistSampleUsedInSession() {
+  if (typeof window === "undefined") return;
   try {
-    sessionStorage.setItem(SAMPLE_USED_STORAGE_KEY, "1");
+    window.sessionStorage.setItem(SAMPLE_USED_STORAGE_KEY, "1");
   } catch {
     // sessionStorage may be unavailable (private mode, quota, etc.)
   }
