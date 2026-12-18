@@ -17,16 +17,18 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 function readDismissed(): boolean {
+  if (typeof window === "undefined") return false;
   try {
-    return localStorage.getItem(PWA_INSTALL_DISMISS_KEY) === "1";
+    return window.localStorage.getItem(PWA_INSTALL_DISMISS_KEY) === "1";
   } catch {
     return false;
   }
 }
 
 function persistDismissed() {
+  if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(PWA_INSTALL_DISMISS_KEY, "1");
+    window.localStorage.setItem(PWA_INSTALL_DISMISS_KEY, "1");
   } catch {
     // Ignore storage errors (private mode, quota, etc.).
   }
@@ -42,12 +44,13 @@ function readStandalone() {
 
 export function PwaInstallBanner() {
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
-  const dismissedRef = useRef(readDismissed());
+  const dismissedRef = useRef(false);
   const [hasDeferredPrompt, setHasDeferredPrompt] = useState(false);
   const [visible, setVisible] = useState(false);
   const [iosHint, setIosHint] = useState(false);
 
   useEffect(() => {
+    dismissedRef.current = readDismissed();
     const iosSafari = isIosSafari(navigator.userAgent);
     const eligible = shouldOfferPwaInstall({
       standalone: readStandalone(),

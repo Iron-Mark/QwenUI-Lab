@@ -35,16 +35,18 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 function readLocalPreference(key: string): string | null {
+  if (typeof window === "undefined") return null;
   try {
-    return localStorage.getItem(key);
+    return window.localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
 function writeLocalPreference(key: string, value: string) {
+  if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(key, value);
+    window.localStorage.setItem(key, value);
   } catch {
     // Persistence is nice-to-have; the in-memory theme state still updates.
   }
