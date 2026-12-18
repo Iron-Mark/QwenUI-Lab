@@ -50,6 +50,10 @@ export function isSignedIn(state = loadAuthState()) {
 }
 
 function getSessionStorage() {
-  if (typeof sessionStorage === "undefined") return null;
-  return sessionStorage;
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
 }
