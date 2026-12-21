@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { interpolate, type UploadFlowDictionary } from "@/lib/i18n";
+import type { UploadFlowDictionary } from "@/lib/i18n";
 import {
   SAMPLE_RUNS,
   getSampleRunById,
@@ -165,9 +165,6 @@ export function SamplePicker({
           onClick={() => onLoadSample(selectedSample.id)}
           className="min-h-11 gap-2 px-3 sm:w-auto"
           disabled={disabled || loading}
-          aria-label={interpolate(copy.loadSampleAria, {
-            label: selectedCopy.label,
-          })}
         >
           {loading ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -175,6 +172,9 @@ export function SamplePicker({
             <UploadCloud className="size-4" aria-hidden />
           )}
           {loading ? copy.loading : copy.loadSampleButton}
+          {!loading ? (
+            <span className="sr-only"> ({selectedCopy.label})</span>
+          ) : null}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{selectedCopy.hint}</p>
