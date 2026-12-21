@@ -681,12 +681,17 @@ function DetectedReferencePreview({
                 data-primitive={element.primitive ?? primitiveForDetectionKind(element.kind)}
                 data-confidence={element.confidence}
                 data-box={`${element.box.x},${element.box.y},${element.box.width},${element.box.height}`}
-                aria-label={`Select ${element.kind}`}
                 onClick={() => setSelectedElementId(element.id)}
                 onFocus={() => setSelectedElementId(element.id)}
                 onKeyDown={(event) => handleDetectionBoxKeyDown(event, element)}
                 onPointerDown={(event) => startBoxInteraction(event, element, "move")}
               >
+                <span className="sr-only">Select </span>
+                {selectedElement?.id !== element.id ? (
+                  <span className="sr-only sm:hidden">
+                    {detectionKindLabel(element.kind)} - {Math.round(element.confidence * 100)}%
+                  </span>
+                ) : null}
                 <span
                   className={cn(
                     "pointer-events-none absolute left-0 top-0 max-w-full truncate rounded-br-[3px] bg-background/90 px-1 py-0.5 text-[10px] font-medium leading-none text-foreground shadow-sm",

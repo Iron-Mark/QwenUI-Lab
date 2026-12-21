@@ -126,7 +126,6 @@ export function Header() {
       <PageContainer className="flex h-16 min-w-0 items-center gap-2 px-2 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
         <Link
           href={localizedHref("/", locale)}
-          aria-label={t.siteTitle}
           className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-3 rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:min-w-0 md:justify-start"
         >
           <Image
@@ -137,6 +136,7 @@ export function Header() {
             className="h-9 w-9 shrink-0 rounded-xl shadow-[0_6px_18px_color-mix(in_oklch,var(--primary)_35%,transparent)]"
             priority
           />
+          <span className="sr-only md:hidden">{t.siteTitle}</span>
           <HeaderBrandCopy title={brandTitle} subtitle={brandSubtitle} />
         </Link>
         <nav
@@ -182,7 +182,6 @@ export function Header() {
         <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <Link
             href={accountHref}
-            aria-label={t.navAccountAria}
             aria-haspopup="dialog"
             aria-expanded={accountOpen}
             data-testid="header-account-link"
@@ -195,6 +194,7 @@ export function Header() {
             )}
           >
             <UserRound className="size-4 shrink-0" aria-hidden />
+            <span className="sr-only">{t.navAccountAria} </span>
             <AccountNavLabel
               guestLabel={t.navAccountGuest}
               className="hidden max-w-[8rem] truncate md:inline"
