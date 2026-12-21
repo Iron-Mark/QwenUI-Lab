@@ -38,7 +38,6 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Update visual baselines
-        continue-on-error: true
         run: npx playwright test e2e/visual-regression.spec.ts --update-snapshots --reporter=line
 
       - name: Commit refreshed baselines
