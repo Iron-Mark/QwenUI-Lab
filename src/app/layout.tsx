@@ -1,5 +1,6 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
+import Script from "next/script";
 import { Geist, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { StructuredDataScript } from "@/components/layout/StructuredDataScript";
@@ -45,6 +46,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   await connection();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const cookieStore = await cookies();
   const initialTheme = resolveTheme(cookieStore.get(THEME_COOKIE_NAME)?.value);
   const initialBrandTheme = resolveBrandTheme(
@@ -74,6 +76,16 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <ShellLayout>{children}</ShellLayout>
+        {process.env.VERCEL_ENV === "production" ? (
+          <Script
+            defer
+            src="https://analytics.marksiazon.dev/script.js"
+            data-website-id="99a6ad3c-436c-4945-b220-a2a6e077450c"
+            data-domains="qwen-ui-lab.vercel.app"
+            strategy="afterInteractive"
+            nonce={nonce}
+          />
+        ) : null}
       </body>
     </html>
   );
