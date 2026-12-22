@@ -98,7 +98,7 @@
     "chrome-launcher": "^1.2.3",
     "eslint": "^9.39.4",
     "eslint-config-next": "16.5.3",
-    "lighthouse": "^13.8.0",
+    "lighthouse": "^13.9.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
