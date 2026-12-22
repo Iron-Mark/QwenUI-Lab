@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.deploy_url || github.event.client_payload.deploy_url || 'production' }}
+  cancel-in-progress: false
+
 jobs:
   smoke:
     name: Smoke deployed app
