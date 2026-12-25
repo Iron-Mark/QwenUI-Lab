@@ -9,7 +9,7 @@ Branch policy: normal work starts on `dev`; production promotion is a protected 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | [pr-checks.yml](../../.github/workflows/pr-checks.yml) | `pull_request`, `workflow_dispatch` | Fast PR gate: lint, unit tests, docs link validation, build (no E2E) |
-| [pr-e2e-smoke.yml](../../.github/workflows/pr-e2e-smoke.yml) | `pull_request`, `workflow_dispatch` | Optional E2E smoke: mobile + a11y + live-qwen-contract + upload-flow + layout-regression (warn-only on PRs; strict when `PR_E2E_STRICT=true`) |
+| [pr-e2e-smoke.yml](../../.github/workflows/pr-e2e-smoke.yml) | `pull_request`, `workflow_dispatch` | PR E2E smoke: mobile + a11y + live-qwen-contract + upload-flow + layout-regression (strict on npm `dependabot[bot]` PRs, manual dispatch, and when `PR_E2E_STRICT=true`; skipped for non-npm `dependabot[bot]` bumps) |
 | [ci.yml](../../.github/workflows/ci.yml) | `push` to `main`/`master`, `workflow_dispatch` | Security scan, quality, web audits, visual regression, production LCP budget |
 | [e2e-nightly.yml](../../.github/workflows/e2e-nightly.yml) | Daily schedule (06:00 UTC), `workflow_dispatch` | Full `CI=1 npm run test:e2e` Playwright suite |
 | [post-deploy-smoke.yml](../../.github/workflows/post-deploy-smoke.yml) | `workflow_dispatch`, `repository_dispatch` | Route/API smoke plus browser share/export smoke against a deployed URL |
@@ -40,9 +40,11 @@ Runs a **fast subset** of Playwright specs on every pull request:
 - `e2e/upload-flow.spec.ts` - upload size guard and sample-picker flow
 - `e2e/layout-regression.spec.ts` - core routes do not horizontally overflow or clip primary controls
 
-**Warn-only on PRs (default):** the job uses `continue-on-error` so failures show as a yellow check and do **not** block merge. Required PR gate remains `pr-checks.yml` (lint, unit tests, docs links, build).
+**Dependabot PRs (fail-closed for npm):** `dependabot[bot]` PRs touching `package.json` or `package-lock.json` always run E2E smoke with `continue-on-error: false` (even when `PR_E2E_STRICT` is unset). Non-npm `dependabot[bot]` PRs (such as workflow-only bumps) skip `setup-node`, `npm ci`, and Playwright while preserving the named check.
 
-**Strict on PRs:** set repository variable **`PR_E2E_STRICT`** to `true` under **Settings -> Secrets and variables -> Actions -> Variables** to fail the job on test errors and block merge (same pattern as `PERF_LCP_STRICT` for the LCP budget).
+**Warn-only on other PRs (default):** non-Dependabot PRs use `continue-on-error` so failures show as a yellow check and do **not** block merge. Required PR gate remains `pr-checks.yml` (lint, unit tests, docs links, build).
+
+**Strict on all PRs:** set repository variable **`PR_E2E_STRICT`** to `true` under **Settings -> Secrets and variables -> Actions -> Variables** to fail the job on test errors and block merge (same pattern as `PERF_LCP_STRICT` for the LCP budget).
 
 **Strict on manual run:** **Actions -> PR E2E Smoke -> Run workflow** always fails the workflow on test errors (useful before merge or when debugging CI).
 
