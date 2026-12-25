@@ -14,35 +14,62 @@ concurrency:
 jobs:
   e2e-smoke:
     name: E2E smoke (mobile + a11y + live contract + upload)
-    # Dependency-only PRs retain the required audit/lint/unit/build gate in
-    # pr-checks.yml. Skip the second install and Playwright run to conserve
-    # hosted-runner minutes; GitHub reports this named check as skipped.
-    if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Warn-only on PRs unless repo variable PR_E2E_STRICT=true. Hard fail on manual dispatch.
-    continue-on-error: ${{ github.event_name == 'pull_request' && vars.PR_E2E_STRICT != 'true' }}
+    # Fail closed on dependabot[bot] PRs and manual dispatch; on other PRs,
+    # warn-only unless repo variable PR_E2E_STRICT=true.
+    continue-on-error: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && vars.PR_E2E_STRICT != 'true' }}
     env:
       CI: true
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Check PR E2E scope
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          should_run=true
+          if [[ "${EVENT_NAME}" == "pull_request" && "${PR_AUTHOR}" == "dependabot[bot]" ]]; then
+            if git rev-parse --verify --quiet HEAD^1 >/dev/null; then
+              changed_files="$(git diff --name-only HEAD^1 HEAD)"
+              if grep -qE '^(package\.json|package-lock\.json)$' <<<"${changed_files}"; then
+                echo "Dependabot PR touches package.json or package-lock.json; running E2E smoke." >> "${GITHUB_STEP_SUMMARY}"
+              else
+                should_run=false
+                echo "Skipping E2E smoke: dependabot[bot] PR does not touch package.json or package-lock.json." >> "${GITHUB_STEP_SUMMARY}"
+              fi
+            else
+              echo "Base parent unavailable; running E2E smoke fail-closed." >> "${GITHUB_STEP_SUMMARY}"
+            fi
+          fi
+          echo "should_run=${should_run}" >> "${GITHUB_OUTPUT}"
 
       - name: Setup Node
+        if: steps.scope.outputs.should_run == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
 
       - name: Install dependencies
+        if: steps.scope.outputs.should_run == 'true'
         run: npm ci
 
       - name: Get Playwright version
         id: playwright-version
+        if: steps.scope.outputs.should_run == 'true'
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
         id: playwright-cache
+        if: steps.scope.outputs.should_run == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
@@ -51,14 +78,15 @@ jobs:
             playwright-${{ runner.os }}-
 
       - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.should_run == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        if: steps.scope.outputs.should_run == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
       - name: Run PR E2E smoke
+        if: steps.scope.outputs.should_run == 'true'
         run: npm run test:e2e:pr-smoke
 
       - name: Upload Playwright artifacts on failure
