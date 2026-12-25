@@ -47,4 +47,27 @@ describe('GitHub workflow hygiene', () => {
 
     assert.deepEqual(offenders, []);
   });
+
+  it('runs PR E2E smoke fail-closed on npm Dependabot PRs while skipping workflow-only bumps', () => {
+    const source = fs.readFileSync(path.join(workflowDir, 'pr-e2e-smoke.yml'), 'utf8');
+
+    assert.doesNotMatch(
+      source,
+      /^\s+if:\s+github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.user\.login != 'dependabot\[bot\]'/m,
+    );
+    assert.match(
+      source,
+      /continue-on-error:\s*\$\{\{\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.user\.login != 'dependabot\[bot\]' && vars\.PR_E2E_STRICT != 'true'\s*\}\}/,
+    );
+    assert.match(source, /fetch-depth:\s*2/);
+    assert.match(source, /grep -qE '\^\(package\\\.json\|package-lock\\\.json\)\$'/);
+    assert.match(
+      source,
+      /- name: Run PR E2E smoke\r?\n\s+if: steps\.scope\.outputs\.should_run == 'true'/,
+    );
+    assert.match(
+      source,
+      /name: E2E smoke \(mobile \+ a11y \+ live contract \+ upload\)/,
+    );
+  });
 });
