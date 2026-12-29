@@ -47,13 +47,13 @@
     "perf:lcp-budget": "node scripts/perf-lcp-budget.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@sentry/browser": "^10.78.2",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "es-toolkit": "^1.54.0",
-    "lucide-react": "^1.93.0",
+    "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "next-themes": "^0.4.6",
     "prismjs": "^1.30.0",
@@ -89,7 +89,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@next/bundle-analyzer": "16.5.3",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/prismjs": "^1.26.6",
