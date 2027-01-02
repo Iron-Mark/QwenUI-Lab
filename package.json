@@ -68,7 +68,7 @@
   "overrides": {
     "postcss": "8.5.25",
     "hono": "4.13.7",
-    "js-yaml": "4.3.2",
+    "js-yaml": "^4.3.3",
     "@hono/node-server": "^2.0.5",
     "fast-uri": "^3.1.9",
     "ip-address": "10.7.2",
@@ -83,8 +83,8 @@
     "zod": "^4.6.7",
     "undici": "^7.30.1",
     "source-map-js": "^1.2.2",
-    "ws@7": "^7.5.14",
-    "ws@8": "^8.23.0"
+    "ws@7": "^7.5.16",
+    "ws@8": "^8.23.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
